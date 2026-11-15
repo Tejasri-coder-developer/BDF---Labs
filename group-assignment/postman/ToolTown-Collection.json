@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "ToolTown Makerspace - Group 06",
+    "description": "Import this collection into Postman. Start the local API at localhost:3000 first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Makers",
+      "item": [
+        {
+          "name": "Get All Makers",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/makers/"
+          }
+        },
+        {
+          "name": "Get Maker by ID",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/makers/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tools",
+      "item": [
+        {
+          "name": "Get All Tools",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/tools/"
+          }
+        },
+        {
+          "name": "Search Tools by Kind",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/tools/?kind=drill"
+          }
+        },
+        {
+          "name": "Get Tool by ID",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/tools/1"
+          }
+        },
+        {
+          "name": "Add Tool",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/tools/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Impact Driver\",\n  \"kind\": \"drill\",\n  \"description\": \"Compact powered driver\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Tool",
+          "request": {
+            "method": "PUT",
+            "url": "http://localhost:3000/tools/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cordless Impact Driver\",\n  \"kind\": \"drill\",\n  \"description\": \"Updated tool description\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Tool (test with a tool not referenced by a loan)",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:3000/tools/4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loans",
+      "item": [
+        {
+          "name": "Get Loans with Maker and Tool Names",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:3000/loans/"
+          }
+        },
+        {
+          "name": "Create Loan (starts pending)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:3000/loans/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maker_id\": 1,\n  \"tool_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve Loan - change URL to returned loanId",
+          "request": {
+            "method": "PATCH",
+            "url": "http://localhost:3000/loans/1/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Complete Loan - run after approval",
+          "request": {
+            "method": "PATCH",
+            "url": "http://localhost:3000/loans/1/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Invalid Status Change - expected 400",
+          "request": {
+            "method": "PATCH",
+            "url": "http://localhost:3000/loans/1/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"pending\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
