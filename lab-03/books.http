@@ -5,6 +5,7 @@
 @baseUrl = http://localhost:3000
 
 ### 1. Get all books
+Send Request
 GET http://localhost:3000/books/
 
 ### 2. Get one book (change the ID if needed)
