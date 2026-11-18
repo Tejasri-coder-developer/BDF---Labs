@@ -150,3 +150,28 @@ Practised and identified and correcting the four issues listed in the Lab 3 hand
 
 
 
+## Viva Questions
+
+1. Query parameter vs Path parameter?
+- A path parameter is used to identify a specific resource.
+- A query parameter is used to filter, sort, or search data.
+- Path parameters are written directly in the URL path.
+- Query parameters appear after the ? symbol.
+
+Example:
+- Path: /users/10
+- Query: /users?city=Hyderabad
+
+
+2. What does stateless mean?
+- Stateless means every client request is independent.
+- The server does not depend on previous requests to process the current request.
+- Each request must contain all the necessary information.
+- For example, an authentication token can be sent with every API request.
+
+
+3. Which status code for bad input vs a missing record?
+- 400 Bad Request is used when the client sends invalid or incorrect input.
+- 404 Not Found is used when the requested record does not exist.
+- For example, invalid user details may return 400.
+- Requesting a user ID that does not exist may return 404.

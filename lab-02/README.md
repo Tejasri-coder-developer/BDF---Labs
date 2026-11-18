@@ -110,3 +110,27 @@ POST and PUT JSON body example:
 ## The sqlite database CLI
 
 ![sqlite book](screenshots/sqlite-table.png)
+
+
+
+## Viva Questions
+
+1. Why await the database call?
+- We use await to wait for the database operation to complete.
+- It ensures the result is available before executing the next statement.
+- It helps handle asynchronous operations properly.
+- It prevents errors caused by accessing data before it is fetched.
+
+
+2. What is SQL injection and how do placeholders prevent it?
+- SQL injection is a security attack where malicious SQL code is entered through user input.
+- It can allow attackers to access, modify, or delete database information.
+- Placeholders (?) separate user input from SQL commands.
+- They ensure user input is treated as data rather than executable SQL code.
+
+
+3. When is PUT used instead of POST?
+- POST is generally used to create a new resource.
+- PUT is used to update or completely replace an existing resource.
+- PUT usually targets a specific resource URL using its ID.
+- Example: POST /users creates a user, while PUT /users/5 updates user 5.
