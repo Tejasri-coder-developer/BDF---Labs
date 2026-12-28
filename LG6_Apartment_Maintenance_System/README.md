@@ -70,6 +70,10 @@ Rules:
 - Closed requests cannot be edited.
 - Only Submitted requests can be deleted.
 
+Send Request
+
+POST http://localhost:5000/api/auth/register
+
 ## 6. API Documentation
 
 ### Base URL
@@ -487,7 +491,9 @@ Replace `:id` with the actual MongoDB request ID returned by the Create Maintena
 
 **Method:** POST
 
-**URL:** `http://localhost:5000/api/auth/register`
+**URL:** 
+Send Request
+POST http://localhost:5000/api/auth/register
 
 **Headers:**
 
@@ -525,9 +531,7 @@ The flat number must be included in the configured `VALID_FLAT_NUMBERS` list. Us
 }
 ```
 
-After clicking **Send**, copy the JWT token from the actual login response.
 
-Use the token for that resident in the Authorization settings of protected requests.
 
 #### C. Create Maintenance Request
 
