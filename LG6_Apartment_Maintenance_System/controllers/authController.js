@@ -1,26 +1,36 @@
+
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const Resident = require("../models/Resident");
+const { getDB } = require("../config/db");
 const { isValidFlatNumber } = require("../config/validFlats");
 
+const residentCollection = () =>
+  getDB().collection("residents");
+
 function createToken(id) {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
+  return jwt.sign({ id: String(id) }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || "1d"
   });
 }
 
+// REGISTER RESIDENT
 async function registerResident(req, res, next) {
   try {
     const { fullName, email, password, flatNumber } = req.body;
-    const normalizedEmail = String(email).trim().toLowerCase();
+
+    const normalizedEmail = String(email || "").trim().toLowerCase();
 
     if (!isValidFlatNumber(flatNumber)) {
-  return res.status(400).json({
-    success: false,
-    message: "Please provide a valid apartment flat number."
-  });
-}
-    const existingResident = await Resident.findOne({ email: normalizedEmail });
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid apartment flat number."
+      });
+    }
+
+    const existingResident = await residentCollection().findOne({
+      email: normalizedEmail
+    });
+
     if (existingResident) {
       return res.status(409).json({
         success: false,
@@ -29,32 +39,40 @@ async function registerResident(req, res, next) {
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    const resident = await Resident.create({
+
+    const resident = {
       fullName,
       email: normalizedEmail,
       password: hashedPassword,
-      flatNumber: String(flatNumber).trim().toUpperCase()
-    });
+      flatNumber: String(flatNumber).trim().toUpperCase(),
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+
+    const result = await residentCollection().insertOne(resident);
 
     return res.status(201).json({
       success: true,
       message: "Resident registered successfully.",
       resident: {
-        id: resident._id,
+        id: result.insertedId,
         fullName: resident.fullName,
         email: resident.email,
         flatNumber: resident.flatNumber
       },
-      token: createToken(resident._id)
+      token: createToken(result.insertedId)
     });
+
   } catch (error) {
     next(error);
   }
 }
 
+// LOGIN RESIDENT
 async function loginResident(req, res, next) {
   try {
     const { email, password } = req.body;
+
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -62,9 +80,9 @@ async function loginResident(req, res, next) {
       });
     }
 
-    const resident = await Resident.findOne({
+    const resident = await residentCollection().findOne({
       email: String(email).trim().toLowerCase()
-    }).select("+password");
+    });
 
     if (!resident || !(await bcrypt.compare(password, resident.password))) {
       return res.status(401).json({
@@ -84,9 +102,13 @@ async function loginResident(req, res, next) {
       },
       token: createToken(resident._id)
     });
+
   } catch (error) {
     next(error);
   }
 }
 
-module.exports = { registerResident, loginResident };
+module.exports = {
+  registerResident,
+  loginResident
+};
