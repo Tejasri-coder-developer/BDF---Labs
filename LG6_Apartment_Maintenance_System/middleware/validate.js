@@ -1,4 +1,3 @@
-
 function validateRegistration(req, res, next) {
   const { fullName, email, password, flatNumber } = req.body;
 

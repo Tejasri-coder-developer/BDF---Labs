@@ -1,38 +1,15 @@
-
-const { MongoClient } = require("mongodb");
-
-let client;
-let db;
+const mongoose = require("mongoose");
 
 async function connectDB() {
   const uri = process.env.MONGODB_URI;
-
   if (!uri) {
-    throw new Error("MONGODB_URI is missing. Check your .env file.");
+    throw new Error("MONGODB_URI is missing. Add it to your .env file.");
   }
 
-  if (db) return db;
-
-  client = new MongoClient(uri);
-
-  await client.connect();
-
-  db = client.db();
-
-  console.log("MongoDB connected successfully");
-
-  return db;
+  mongoose.set("strictQuery", true);
+  const connection = await mongoose.connect(uri);
+  console.log(`MongoDB connected: ${connection.connection.host}`);
+  return connection;
 }
 
-function getDB() {
-  if (!db) {
-    throw new Error("Database is not connected.");
-  }
-
-  return db;
-}
-
-module.exports = {
-  connectDB,
-  getDB
-};
+module.exports = connectDB;

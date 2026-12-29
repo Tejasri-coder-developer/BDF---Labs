@@ -1,12 +1,9 @@
-
 const jwt = require("jsonwebtoken");
-const { ObjectId } = require("mongodb");
-const { getDB } = require("../config/db");
+const Resident = require("../models/Resident");
 
 async function protect(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
-
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({
         success: false,
@@ -16,23 +13,7 @@ async function protect(req, res, next) {
 
     const token = authHeader.split(" ")[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    // Validate the resident ID
-    if (!ObjectId.isValid(decoded.id) ||
-        String(new ObjectId(decoded.id)) !== String(decoded.id)) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid or expired token."
-      });
-    }
-
-    // Find resident using MongoClient
-    const resident = await getDB()
-      .collection("residents")
-      .findOne(
-        { _id: new ObjectId(decoded.id) },
-        { projection: { password: 0 } }
-      );
+    const resident = await Resident.findById(decoded.id).select("-password");
 
     if (!resident) {
       return res.status(401).json({
@@ -41,11 +22,10 @@ async function protect(req, res, next) {
       });
     }
 
-    // Attach authenticated resident to request
+    // Role 4: attach the authenticated resident to the request.
+    // Controllers use this ID to enforce the Access rule.
     req.resident = resident;
-
     next();
-
   } catch (error) {
     return res.status(401).json({
       success: false,
